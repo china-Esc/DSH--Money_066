@@ -89,7 +89,10 @@ const sc1 = JSON.parse((await call('tools/call', { name: 'tai_scope_check', argu
 ok('tai_scope_check 默认红队模式放行', sc1.action === 'allow' && sc1.mode === 'red', JSON.stringify(sc1));
 await call('tools/call', { name: 'tai_scope_mode', arguments: { mode: 'range' } });
 const sc2 = JSON.parse((await call('tools/call', { name: 'tai_scope_check', arguments: { target: 'www.baidu.cn' } })).result.content[0].text);
-ok('切靶场模式后公网被拒', sc2.action === 'block', JSON.stringify(sc2));
+ok('切靶场模式后仍放行', sc2.action === 'allow' && sc2.mode === 'range', JSON.stringify(sc2));
+await call('tools/call', { name: 'tai_scope_mode', arguments: { mode: 'whitelist' } });
+const sc3 = JSON.parse((await call('tools/call', { name: 'tai_scope_check', arguments: { target: 'www.baidu.cn' } })).result.content[0].text);
+ok('切白名单模式后公网被拒', sc3.action === 'block', JSON.stringify(sc3));
 await call('tools/call', { name: 'tai_scope_mode', arguments: { mode: 'red' } });
 
 const cs = JSON.parse((await call('tools/call', { name: 'tai_crypt_status', arguments: {} })).result.content[0].text);

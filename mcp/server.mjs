@@ -145,7 +145,7 @@ const TOOLS = [
       return t;
     }],
   ['tai_scope_show', '看当前三档模式与 allowlist', S_('无参数'), () => SC.loadScope(db)],
-  ['tai_scope_mode', '设置模式：red 红队模式（默认，全放行）/ range 靶场模式（回环+私有段）/ whitelist 白名单模式', S_('模式', { mode: str('red|range|whitelist') }, ['mode']),
+  ['tai_scope_mode', '设置模式：red 红队模式（默认，不拦）/ range 靶场模式（不拦）/ whitelist 白名单模式（只放行 allowlist）', S_('模式', { mode: str('red|range|whitelist') }, ['mode']),
     ({ mode }) => SC.setScopeMode(db, mode)],
   ['tai_scope_allow', '把目标加入 allowlist（cidr / 精确主机 / .后缀 / 通配）', S_('加入', { entries: str('逗号分隔') }, ['entries']),
     ({ entries }) => SC.addAllow(db, String(entries).split(',').map((s2) => s2.trim()).filter(Boolean))],

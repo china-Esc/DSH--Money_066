@@ -36,13 +36,13 @@ DSH 原生工具、CLI、MCP server、本地 GUI —— 全都读写同一份台
 | 模式 | 行为 |
 | --- | --- |
 | `red` **红队模式（默认）** | 不做任何拦截 —— 本地靶场不该被拦 |
-| `range` 靶场模式 | 放行回环 + 私有段（`10/8` · `172.0-31` · `192.168/16`）+ allowlist，其余拒绝 |
+| `range` 靶场模式 | 不做任何拦截 —— 本地目标场不该被拦截 |
 | `whitelist` 白名单模式 | 只放行 allowlist，其余全拒（回环/私网也要显式加白名单） |
 
 - 切模式：`tai scope mode red|range|whitelist`
 - allowlist：`tai scope allow <CIDR|host|.后缀|通配>`，支持逗号分隔批量
 - 录资产 / 记漏洞时按当前模式判定，命中拒绝就不落库
-- 默认是 `red`，所以开箱即用不会被拦
+- 默认是 `red`，`red` 与 `range` 都不拦，只有 `whitelist` 会拦
 
 ### 凭据加密
 

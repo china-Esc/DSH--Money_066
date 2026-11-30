@@ -56,7 +56,10 @@ const sc = await call('m66_scope_check', { target: 'www.baidu.cn' });
 ok('m66_scope_check 默认红队模式放行', sc.action === 'allow' && sc.mode === 'red', JSON.stringify(sc));
 await call('m66_scope_mode', { mode: 'range' });
 const sc2 = await call('m66_scope_check', { target: 'www.baidu.cn' });
-ok('m66_scope_mode 切靶场模式后公网被拒', sc2.action === 'block', JSON.stringify(sc2));
+ok('m66_scope_mode 切靶场模式后仍放行', sc2.action === 'allow' && sc2.mode === 'range', JSON.stringify(sc2));
+await call('m66_scope_mode', { mode: 'whitelist' });
+const sc3 = await call('m66_scope_check', { target: 'www.baidu.cn' });
+ok('切白名单模式后公网被拒', sc3.action === 'block', JSON.stringify(sc3));
 await call('m66_scope_mode', { mode: 'red' });
 
 const a1 = await call('m66_asset_add', { kind: 'ip', value: '10.0.0.5' });
