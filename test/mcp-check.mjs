@@ -53,6 +53,7 @@ ok('每个工具都有 inputSchema', list.result.tools.every((t) => t.inputSchem
 const eng = await call('tools/call', { name: 'tai_eng_new', arguments: { name: 'mcp-demo', scope: '本机' } });
 ok('tai_eng_new 可用', JSON.parse(eng.result.content[0].text).name === 'mcp-demo');
 
+
 const a1 = JSON.parse((await call('tools/call', { name: 'tai_asset_add', arguments: { kind: 'domain', value: 'app.example.com' } })).result.content[0].text);
 const a2 = JSON.parse((await call('tools/call', { name: 'tai_asset_add', arguments: { kind: 'ip', value: '10.1.2.3' } })).result.content[0].text);
 ok('tai_asset_add 可用', a1.id && a2.c_segment === '10.1.2.0/24');
@@ -83,10 +84,13 @@ ok('tai_skill_list 可用', sl.length === 8);
 const sr = JSON.parse((await call('tools/call', { name: 'tai_skill_read', arguments: { name: 'suo5-tunnel' } })).result.content[0].text);
 ok('tai_skill_read 返回正文', sr.body.includes('SOCKS5'));
 
+
 const sc1 = JSON.parse((await call('tools/call', { name: 'tai_scope_check', arguments: { target: 'www.baidu.cn' } })).result.content[0].text);
-ok('tai_scope_check 判禁扫', sc1.action === 'block', JSON.stringify(sc1));
-const sc2 = JSON.parse((await call('tools/call', { name: 'tai_scope_check', arguments: { target: '10.9.9.9' } })).result.content[0].text);
-ok('tai_scope_check 放行私有段', sc2.action === 'allow');
+ok('tai_scope_check 默认红队模式放行', sc1.action === 'allow' && sc1.mode === 'red', JSON.stringify(sc1));
+await call('tools/call', { name: 'tai_scope_mode', arguments: { mode: 'range' } });
+const sc2 = JSON.parse((await call('tools/call', { name: 'tai_scope_check', arguments: { target: 'www.baidu.cn' } })).result.content[0].text);
+ok('切靶场模式后公网被拒', sc2.action === 'block', JSON.stringify(sc2));
+await call('tools/call', { name: 'tai_scope_mode', arguments: { mode: 'red' } });
 
 const cs = JSON.parse((await call('tools/call', { name: 'tai_crypt_status', arguments: {} })).result.content[0].text);
 ok('tai_crypt_status 报密文条数', typeof cs.sealed === 'number' && typeof cs.source === 'string', JSON.stringify(cs));

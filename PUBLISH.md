@@ -61,7 +61,7 @@ git clone https://github.com/china-Esc/DSH-Money_066.git D:\plugins\dsh-money066
 dsh plugin --profile desktop add D:\plugins\dsh-money066
 ```
 
-装完**重启宿主**，模型侧就会多出 `m66_*` 共 47 个工具。
+装完**重启宿主**，模型侧就会多出 `m66_*` 共 46 个工具。
 
 ---
 
@@ -69,7 +69,7 @@ dsh plugin --profile desktop add D:\plugins\dsh-money066
 
 ```
 node test/plugin-check.mjs   → 23 通过 / 0 失败
-node test/smoke.mjs          → 91 通过 / 0 失败
+node test/smoke.mjs          → 99 通过 / 0 失败
 node test/mcp-check.mjs      → 24 通过 / 0 失败
 ```
 

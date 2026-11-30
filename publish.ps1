@@ -51,7 +51,7 @@ if (-not $exists) {
   Write-Host "      不存在，创建中…"
   $body = @{
     name        = $Repo
-    description = "DSH-Money_066 — DeepSeek Harness 作战台账插件：SQLite 台账 + 范围守卫 + 凭据加密 + 资产图谱 + 6角色 + 技能体检 + DAG 编排 + 补丁引擎 + GUI + 47个原生工具"
+    description = "DSH-Money_066 — DeepSeek Harness 作战台账插件：SQLite 台账 + 三档范围守卫 + 凭据加密 + 资产图谱 + 6角色 + 技能体检 + DAG 编排 + 补丁引擎 + GUI + 46个原生工具"
     private     = [bool]$Private
     has_issues  = $true
     has_wiki    = $false
@@ -69,7 +69,7 @@ git add -A | Out-Null
 $staged = (git diff --cached --name-only | Measure-Object -Line).Lines
 if ($staged -gt 0) {
   git -c user.name="TokenAi" -c user.email="tokenai@users.noreply.github.com" `
-      commit -m "feat: DSH-Money_066 v1.0.0 — 作战台账插件（台账/守卫/加密/图谱/角色/体检/编排/补丁/GUI/47工具）" | Out-Null
+      commit -m "feat: DSH-Money_066 v1.0.0 — 作战台账插件（台账/加密/图谱/角色/体检/编排/补丁/GUI/42个原生工具）" | Out-Null
   Write-Host "      提交了 $staged 个文件"
 } else {
   Write-Host "      没有新变更"

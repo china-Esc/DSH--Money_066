@@ -31,14 +31,18 @@ DSH 原生工具、CLI、MCP server、本地 GUI —— 全都读写同一份台
 
 `域名 ↔ IP ↔ C 段 ↔ 证书 ↔ 服务` 多跳关系（BFS），外加**时间线**：哪天收了多少、可下钻到条目。
 
-### 目标范围守卫（纪律硬线）
+### 目标范围守卫（三档模式，默认红队模式）
 
-录资产/记漏洞时**入口就拦**，不做事后删除：
+| 模式 | 行为 |
+| --- | --- |
+| `red` **红队模式（默认）** | 不做任何拦截 —— 本地靶场不该被拦 |
+| `range` 靶场模式 | 放行回环 + 私有段（`10/8` · `172.0-31` · `192.168/16`）+ allowlist，其余拒绝 |
+| `whitelist` 白名单模式 | 只放行 allowlist，其余全拒（回环/私网也要显式加白名单） |
 
-- 禁扫后缀硬线：`.cn` `.hk` `.mo` 及 29 条 punycode 形式
-- 三档模式：`warn`（默认，公网只警告）/ `enforce`（公网必须进白名单）/ `off`
-- allowlist 支持 CIDR / 精确主机 / `.后缀` / 通配
-- 回环与私有段（10 / 172.16-31 / 192.168）默认放行——本地靶场不该被拦
+- 切模式：`tai scope mode red|range|whitelist`
+- allowlist：`tai scope allow <CIDR|host|.后缀|通配>`，支持逗号分隔批量
+- 录资产 / 记漏洞时按当前模式判定，命中拒绝就不落库
+- 默认是 `red`，所以开箱即用不会被拦
 
 ### 凭据加密
 
@@ -98,7 +102,7 @@ DSH 原生工具、CLI、MCP server、本地 GUI —— 全都读写同一份台
 
 | 入口 | 用法 |
 | --- | --- |
-| DSH 原生工具 | 装进 profile 后自动获得 `m66_*` 共 **47 个**工具 |
+| DSH 原生工具 | 装进 profile 后自动获得 `m66_*` 共 **46 个**工具 |
 | CLI | `node bin/tai.mjs <命令>` |
 | MCP | `node mcp/server.mjs`（stdio，**55 个**工具） |
 | 本地 GUI | `node web/server.mjs` → `http://127.0.0.1:8791/?token=…` |
@@ -154,7 +158,7 @@ $env:TAI_HOME = "E:\DSH\money066-data"
 # 作业
 node bin/tai.mjs eng new 演示 --scope "本机靶场 10.0.0.0/24" --operator me
 
-# 资产（自动规整 + 过范围守卫）
+# 资产（自动规整，同 IP 不同写法会收敛；按当前守卫模式判定）
 node bin/tai.mjs asset add --kind domain --value oa.example.com --source crt.sh
 node bin/tai.mjs asset add --kind ip --value 10.0.0.5
 node bin/tai.mjs asset add --kind service --value 10.0.0.5 --port 8080 --product nginx --version 1.24
@@ -230,12 +234,12 @@ node bin/tai.mjs patch unpack "<安装目录>\resources\app.asar" --out E:\tmp\u
 ## 测试
 
 ```powershell
-node test/plugin-check.mjs   # 23 项：插件入口 + 47 个工具形状 + 真调用
-node test/smoke.mjs          # 91 项：台账/图谱/角色/补丁/asar/作业/GUI/加密/守卫/快照/矩阵/编排/backfill
+node test/plugin-check.mjs   # 24 项：插件入口 + 46 个工具形状 + 真调用
+node test/smoke.mjs          # 99 项：台账/图谱/角色/补丁/asar/作业/GUI/加密/守卫三档/规整/快照/矩阵/编排/backfill
 node test/mcp-check.mjs      # 24 项：MCP 协议 + 工具调用
 ```
 
-合计 **138 项断言**，全部离线可跑（不联网、不需要 DSH 运行时）。
+合计 **147 项断言**，全部离线可跑（不联网、不需要 DSH 运行时）。
 
 ---
 

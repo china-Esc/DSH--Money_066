@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "DSH-Money_066 作业台：SQLite 持久台账（资产/漏洞/凭据/据点/攻击链/POC/证据）+ 目标范围守卫 + 凭据加密 + 资产图谱与快照 diff + 6 角色提示词 + 技能体检 + DAG 编排器 + 补丁引擎 + 本地 GUI + 55 个 MCP 工具，并把 47 个能力注册成 DSH 原生工具",
+  "description": "DSH-Money_066 作业台：SQLite 持久台账（资产/漏洞/凭据/据点/攻击链/POC/证据）+ 目标范围守卫（三档，默认红队模式）+ 凭据加密 + 资产图谱与快照 diff + 6 角色提示词 + 技能体检 + DAG 编排器 + 补丁引擎 + 本地 GUI + 55 个 MCP 工具，并把 46 个能力注册成 DSH 原生工具",
   "main": "./lib/index.js",
   "exports": {
     ".": "./lib/index.js",

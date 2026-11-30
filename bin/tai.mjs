@@ -93,6 +93,11 @@ const HELP = `tai —— 作业台
 
 体检 / 报告
   tai preflight [--only nmap,ffuf] [--verbose]
+  tai scope                         看三档模式与 allowlist
+  tai scope mode red|range|whitelist  红队模式（默认）/ 靶场模式 / 白名单模式
+  tai scope allow <CIDR|host|.后缀>    加入 allowlist
+  tai scope remove <条目>
+  tai scope check <目标>              单点判定
   tai report [-o 报告.md] [--secrets]
 
 长期作业
@@ -399,19 +404,20 @@ async function main() {
       break;
     }
 
+
     case 'scope': {
       if (sub === 'allow') {
         const r = SC.addAllow(db, rest.length ? rest : flags.entry);
-        out(r, 'allowlist 现在：\n' + r.allow.map((a) => '  ' + a).join('\n'));
+        out(r, 'allowlist 现在：\n' + (r.allow.map((a) => '  ' + a).join('\n') || '  （空）'));
       } else if (sub === 'remove' || sub === 'rm') {
         const r = SC.removeAllow(db, rest[0]);
         out(r, '已移除，剩余：' + (r.allow.join(', ') || '（空）'));
       } else if (sub === 'mode') {
         const r = SC.setScopeMode(db, rest[0]);
-        out(r, 'mode = ' + r.mode);
+        out(r, 'mode = ' + r.mode + '（' + SC.MODE_TITLES[r.mode] + '）');
       } else if (sub === 'check') {
         const r = SC.checkTarget(db, rest[0], { kind: flags.kind || 'host' });
-        out(r, `${r.action.toUpperCase()}  ${r.host}\n理由：${r.reason}`);
+        out(r, `${r.action.toUpperCase()}  ${r.host}\n模式：${r.mode}（${SC.MODE_TITLES[r.mode]}）\n理由：${r.reason}`);
         if (r.action === 'block') process.exitCode = 2;
       } else {
         out(SC.loadScope(db), SC.formatScope(db));

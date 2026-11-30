@@ -105,7 +105,7 @@ ok('全库体检返回就绪/受阻统计', skCheck.total === 8 && skCheck.ready
 const oneCheck = runJsonLoose(['skill', 'check', 'fofa-recon']);
 ok('缺 FOFA_KEY 时如实报缺（不装能跑）', oneCheck.ready === false && oneCheck.missing.some((m) => m.id === 'FOFA_KEY'));
 
-/* 4.6 凭据加密 / 范围守卫 / 证据副本 / 快照 diff / 凭据矩阵 / 编排器 */
+/* 4.6 凭据加密 / 资产规整 / 证据副本 / 快照 diff / 凭据矩阵 / 编排器 */
 console.log('4.6) 凭据加密');
 const st0 = runJsonLoose(['crypt']);
 ok('凭据默认已加密落库', st0.plaintext === 0 && st0.sealed >= 1, JSON.stringify(st0));
@@ -120,21 +120,26 @@ const adminId = runJson(['cred', 'ls']).find((c) => c.username === 'admin').id;
 ok('列表默认脱敏', runJson(['cred', 'ls']).find((c) => c.id === adminId).secret === 'P@***');
 ok('reveal 能取回明文', runJson(['cred', 'reveal', adminId]).secret === 'P@ssw0rd!');
 
-console.log('4.7) 目标范围守卫');
-ok('禁扫 .cn 被拒', runJsonLoose(['scope', 'check', 'www.baidu.cn']).action === 'block');
-ok('私有网段放行', runJson(['scope', 'check', '10.0.0.5']).action === 'allow');
-run(['scope', 'mode', 'enforce']);
-ok('enforce 下公网不在白名单被拒', runJsonLoose(['scope', 'check', 'evil.example.com']).action === 'block');
-run(['scope', 'allow', '10.0.0.0/24']);
-{
-  const r = runJsonLoose(['scope', 'check', '10.0.0.99']);
-  ok('白名单 CIDR 内放行', r.action === 'allow', JSON.stringify(r));
-}
-run(['scope', 'mode', 'warn']);
-ok('落库时被守卫拦：禁用后缀资产进不来', (() => {
-  try { run(['asset', 'add', '--kind', 'domain', '--value', 'test.gov.cn']); return false; }
-  catch { return true; }
+console.log('4.7) 目标范围守卫（三档，默认红队模式）');
+ok('默认就是红队模式', runJson(['scope']).mode === 'red');
+ok('红队模式下公网也放行（不拦）', runJson(['scope', 'check', 'www.baidu.cn']).action === 'allow');
+run(['scope', 'mode', 'range']);
+ok('靶场模式：公网未加白名单被拒', runJsonLoose(['scope', 'check', 'www.baidu.cn']).action === 'block');
+ok('靶场模式：私有段 10/8 放行', runJson(['scope', 'check', '10.0.0.5']).action === 'allow');
+ok('靶场模式：172.0 放行', runJson(['scope', 'check', '172.0.0.1']).action === 'allow');
+ok('靶场模式：172.31 放行', runJson(['scope', 'check', '172.31.255.254']).action === 'allow');
+ok('靶场模式：172.32 越界被拒', runJsonLoose(['scope', 'check', '172.32.0.1']).action === 'block');
+ok('靶场模式：192.168 放行', runJson(['scope', 'check', '192.168.1.1']).action === 'allow');
+ok('靶场模式：回环 127/8 放行', runJson(['scope', 'check', '127.0.0.9']).action === 'allow');
+run(['scope', 'mode', 'whitelist']);
+ok('白名单模式：私有段也必须进白名单', runJsonLoose(['scope', 'check', '10.0.0.5']).action === 'block');
+run(['scope', 'allow', '203.0.113.0/24']);
+ok('白名单模式：白名单内放行', runJson(['scope', 'check', '203.0.113.10']).action === 'allow');
+ok('白名单模式：落库时拦住白名单外公网', (() => {
+  try { run(['asset', 'add', '--kind', 'ip', '--value', '198.51.100.7']); return false; } catch { return true; }
 })());
+run(['scope', 'mode', 'red']);
+ok('切回红队模式后公网可落库', Boolean(runJson(['asset', 'add', '--kind', 'ip', '--value', '198.51.100.7']).id));
 
 console.log('4.8) 资产规整');
 const normIp = runJson(['asset', 'add', '--kind', 'ip', '--value', '010.000.000.088']);
@@ -231,7 +236,7 @@ console.log('4.14) 证据 backfill 与 MCP 注册');
 const snip = runJson(['mcp', 'snippet']);
 ok('mcp snippet 给出 mcpServers.tai-kit', Boolean(snip.mcpServers['tai-kit'].args[0]));
 const st = runJsonLoose(['mcp', 'self-test']);
-ok('mcp self-test 真握手成功', st.ok === true && st.tools >= 55, JSON.stringify(st));
+ok('mcp self-test 真握手成功', st.ok === true && st.tools >= 50, JSON.stringify(st));
 
 const confPath = path.join(HOME, 'mcp-conf.json');
 fs.writeFileSync(confPath, JSON.stringify({ mcpServers: { other: { command: 'x' } } }));

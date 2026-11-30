@@ -51,8 +51,13 @@ ok('全部有 output.render', registered.every((t) => t.output && typeof t.outpu
 const byName = new Map(registered.map((t) => [t.name, t]));
 const call = async (n, args) => (await byName.get(n).execute(args)).result;
 
-const scopeR = await call('m66_scope_check', { target: 'www.baidu.cn' });
-ok('m66_scope_check 拦住 .cn', scopeR.action === 'block', JSON.stringify(scopeR));
+
+const sc = await call('m66_scope_check', { target: 'www.baidu.cn' });
+ok('m66_scope_check 默认红队模式放行', sc.action === 'allow' && sc.mode === 'red', JSON.stringify(sc));
+await call('m66_scope_mode', { mode: 'range' });
+const sc2 = await call('m66_scope_check', { target: 'www.baidu.cn' });
+ok('m66_scope_mode 切靶场模式后公网被拒', sc2.action === 'block', JSON.stringify(sc2));
+await call('m66_scope_mode', { mode: 'red' });
 
 const a1 = await call('m66_asset_add', { kind: 'ip', value: '10.0.0.5' });
 ok('m66_asset_add 入库', Boolean(a1.id) && a1.c_segment === '10.0.0.0/24', JSON.stringify(a1));

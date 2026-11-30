@@ -144,16 +144,17 @@ const TOOLS = [
       db.prepare(`INSERT INTO beacon_task (id,beacon_id,command,status,created_at) VALUES (?,?,?,?,?)`).run(t.id, t.beacon_id, t.command, 'pending', t.created_at);
       return t;
     }],
+  ['tai_scope_show', '看当前三档模式与 allowlist', S_('无参数'), () => SC.loadScope(db)],
+  ['tai_scope_mode', '设置模式：red 红队模式（默认，全放行）/ range 靶场模式（回环+私有段）/ whitelist 白名单模式', S_('模式', { mode: str('red|range|whitelist') }, ['mode']),
+    ({ mode }) => SC.setScopeMode(db, mode)],
+  ['tai_scope_allow', '把目标加入 allowlist（cidr / 精确主机 / .后缀 / 通配）', S_('加入', { entries: str('逗号分隔') }, ['entries']),
+    ({ entries }) => SC.addAllow(db, String(entries).split(',').map((s2) => s2.trim()).filter(Boolean))],
+  ['tai_scope_check', '判定一个目标能不能进台账（按当前模式）', S_('判定', { target: str('IP 或主机'), kind: str('host|ip') }, ['target']),
+    ({ target, kind }) => SC.checkTarget(db, target, { kind: kind || 'host' })],
+
   ['tai_crypt_status', '凭据加密状态（密钥来源 / 密文与明文条数）', S_('无参数'), () => CR.cryptoStatus(db, { home: HOME })],
   ['tai_crypt_migrate', '把遗留明文凭据全部加密（幂等）', S_('无参数'), () => CR.migratePlaintext(db, { home: HOME })],
 
-  ['tai_scope_show', '看当前目标范围守卫配置', S_('无参数'), () => SC.loadScope(db)],
-  ['tai_scope_mode', '设置守卫模式 off|warn|enforce', S_('模式', { mode: str('off|warn|enforce') }, ['mode']),
-    ({ mode }) => SC.setScopeMode(db, mode)],
-  ['tai_scope_allow', '把目标加入 allowlist（cidr / 精确主机 / .后缀 / 通配）', S_('加入', { entries: str('逗号分隔') }, ['entries']),
-    ({ entries }) => SC.addAllow(db, String(entries).split(',').map((s) => s.trim()).filter(Boolean))],
-  ['tai_scope_check', '判定一个目标能不能进台账', S_('判定', { target: str('IP 或主机'), kind: str('host|ip') }, ['target']),
-    ({ target, kind }) => SC.checkTarget(db, target, { kind: kind || 'host' })],
 
   ['tai_cred_reveal', '取凭据明文（写审计事件）', S_('凭据', { id: str('凭据 id') }, ['id']),
     ({ id }) => S.revealCredential(db, id)],
