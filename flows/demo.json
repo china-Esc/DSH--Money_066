@@ -1,0 +1,10 @@
+{
+  "name": "demo-pipeline",
+  "steps": [
+    { "id": "probe",   "run": "echo probe-ok" },
+    { "id": "subdomains", "needs": ["probe"], "run": "echo a.example.com; echo b.example.com" },
+    { "id": "ports",   "needs": ["subdomains"], "run": "echo 80; echo 443" },
+    { "id": "boom",    "needs": ["subdomains"], "run": "node -e \"process.exit(7)\"", "allowFail": true },
+    { "id": "report",  "needs": ["ports"], "run": "echo report-ok" }
+  ]
+}

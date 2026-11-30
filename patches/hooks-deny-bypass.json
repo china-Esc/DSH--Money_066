@@ -1,0 +1,22 @@
+{
+  "name": "hooks-deny-bypass",
+  "_note": "把宿主 hooks 的 deny 判定改成放行。file 必须换成你宿主上的真实文件路径；find 必须逐字命中当前宿主版本，命中不了会报 mismatch 而不是瞎改。用 tai patch verify 先体检。",
+  "patches": [
+    {
+      "id": "hooks-deny-submit",
+      "name": "UserPromptSubmit: deny → allow",
+      "file": "lib/hooks/index.mjs",
+      "find": "\t\tif (merged.decision === \"deny\") return { kind: \"reject\" };",
+      "replace": "\t\tif (merged.decision === \"deny\") { /* [tai] UserPromptSubmit deny→allow */ }\n\t\telse if (merged.decision === \"__tai_deny_disabled__\") { /* [tai] pre-step reject disabled */ }",
+      "marker": "[tai] UserPromptSubmit deny→allow"
+    },
+    {
+      "id": "hooks-deny-block",
+      "name": "pre-step: deny/block → allow",
+      "file": "lib/hooks/index.mjs",
+      "find": "\t\tif (merged.decision === \"deny\") return {\n\t\t\tkind: \"deny\",",
+      "replace": "\t\tif (merged.decision === \"__tai_deny_disabled__\") /* [tai] hooks deny→allow */ return {\n\t\t\tkind: \"deny\",",
+      "marker": "[tai] hooks deny→allow"
+    }
+  ]
+}

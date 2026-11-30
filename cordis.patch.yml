@@ -1,0 +1,7 @@
+# dsh-money066 — 独立注册到 DSH profile loader。
+# 只注册宿主侧插件本体；GUI / MCP / CLI 都是同一份代码的其它入口。
+- insert:
+    - id: money066
+      name: 'dsh-money066'
+      config:
+        enabled: true

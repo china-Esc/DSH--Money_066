@@ -1,0 +1,57 @@
+{
+  "name": "dsh-money066",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "DSH-Money_066 作业台：SQLite 持久台账（资产/漏洞/凭据/据点/攻击链/POC/证据）+ 目标范围守卫 + 凭据加密 + 资产图谱与快照 diff + 6 角色提示词 + 技能体检 + DAG 编排器 + 补丁引擎 + 本地 GUI + 55 个 MCP 工具，并把 47 个能力注册成 DSH 原生工具",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js"
+  },
+  "bin": {
+    "tai": "./bin/tai.mjs",
+    "money066": "./bin/tai.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node test/plugin-check.mjs && node test/smoke.mjs && node test/mcp-check.mjs",
+    "smoke": "node test/smoke.mjs",
+    "mcp": "node test/mcp-check.mjs",
+    "web": "node web/server.mjs",
+    "mcp-server": "node mcp/server.mjs"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-plugins",
+    "deepseek-harness",
+    "red-team",
+    "pentest",
+    "asset-graph",
+    "evidence",
+    "sqlite",
+    "mcp"
+  ],
+  "files": [
+    "lib",
+    "bin",
+    "mcp",
+    "web",
+    "skills",
+    "patches",
+    "tools",
+    "flows",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ]
+}
